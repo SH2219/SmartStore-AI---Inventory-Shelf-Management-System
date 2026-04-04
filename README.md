@@ -214,4 +214,13 @@ npm start
 
 ---
 
+## 📚 Documentation
 
+Detailed documentation is available in the `docs/` folder:
+
+- Problem Statement  
+- System Design  
+- Database Design  
+- API Design  
+- GenAI Design  
+- Setup Guide  
