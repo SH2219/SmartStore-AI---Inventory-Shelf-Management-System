@@ -1,0 +1,35 @@
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+(
+  /(
+      \.git
+    | \.venv
+    | venv
+    | backend/venv
+    | frontend
+  )/
+)
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [
+  ".git",
+  ".venv",
+  "venv",
+  "backend/venv",
+  "frontend",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["backend"]
+addopts = "-q"

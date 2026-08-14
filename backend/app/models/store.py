@@ -1,7 +1,8 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from app.db.base import Base
-from app.db.base_class import SoftDeleteMixin
+
+from app.db.base_class import Base, SoftDeleteMixin
+
 
 class Store(Base, SoftDeleteMixin):
     """
@@ -23,28 +24,18 @@ class Store(Base, SoftDeleteMixin):
 
     # One store → many compartments (shelves)
     compartments = relationship(
-        "Compartment",
-        back_populates="store",
-        cascade="all, delete-orphan"
+        "Compartment", back_populates="store", cascade="all, delete-orphan"
     )
 
     # One store → many inventory records
     inventory_items = relationship(
-        "Inventory",
-        back_populates="store",
-        cascade="all, delete-orphan"
+        "Inventory", back_populates="store", cascade="all, delete-orphan"
     )
 
     # One store → many bills
-    bills = relationship(
-        "Bill",
-        back_populates="store",
-        cascade="all, delete-orphan"
-    )
+    bills = relationship("Bill", back_populates="store", cascade="all, delete-orphan")
 
     # One store -> many purchases
     purchases = relationship(
-        "Purchase",
-        back_populates="store",
-        cascade="all, delete-orphan"
+        "Purchase", back_populates="store", cascade="all, delete-orphan"
     )

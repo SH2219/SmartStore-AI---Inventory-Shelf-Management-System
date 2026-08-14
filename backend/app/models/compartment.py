@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
-from app.db.base import Base
+
+from app.db.base_class import Base
+
 
 class Compartment(Base):
     """
@@ -18,16 +20,12 @@ class Compartment(Base):
 
     # Many compartments → one store
     store_id = Column(
-        Integer,
-        ForeignKey("stores.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("stores.id", ondelete="CASCADE"), nullable=False
     )
 
     store = relationship("Store", back_populates="compartments")
 
     # One compartment → many inventory items
     inventory_items = relationship(
-        "Inventory",
-        back_populates="compartment",
-        cascade="all, delete-orphan"
+        "Inventory", back_populates="compartment", cascade="all, delete-orphan"
     )

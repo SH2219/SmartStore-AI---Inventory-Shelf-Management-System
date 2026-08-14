@@ -1,20 +1,19 @@
-
 import redis
+
 from app.core.config import settings
 
-
 """
-This file initializes Redis client.
+This file initializes the shared Redis client.
 
 Redis is used for:
-- Caching
-- Fast data retrieval
-- Reducing DB load
+- caching
+- faster repeated reads
+- reducing database load
 """
 
-# Create Redis client
+
 redis_client = redis.Redis(
-    host=settings.REDIS_HOST,  # usually localhost
-    port=settings.REDIS_PORT,  # default 6379
-    decode_responses=True      # auto convert bytes → string
+    host=settings.REDIS_HOST,  # Usually localhost in local development.
+    port=settings.REDIS_PORT,  # Default Redis port.
+    decode_responses=True,  # Return strings instead of raw bytes.
 )

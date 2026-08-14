@@ -1,417 +1,179 @@
-# 🧠 SmartStore AI – Database Design & Models Documentation
+# SmartStore AI - Database Design
 
----
+## Overview
 
-# 📌 1. Overview
+The database is designed around retail operations and user authentication.
 
-The SmartStore AI system is designed as a **multi-store inventory and shelf management system**.
+The most important domain split is:
 
-The database follows a **normalized relational design** using PostgreSQL and SQLAlchemy ORM.
+* `Category` = store/business category
+* `ProductType` = generic item type
+* `Product` = actual sellable product
 
-### 🎯 Goals:
+## Current Tables
 
-* Support multiple stores
-* Track inventory accurately
-* Handle billing and purchases
-* Enable AI-based optimization
-* Maintain scalability and clean architecture
+### Auth Tables
 
----
+* `users`
+* `user_sessions`
 
-# 🧱 2. Architecture Principles
+### Master Data
 
----
+* `categories`
+* `product_types`
+* `stores`
+* `vendors`
 
-## ✅ 1. Multi-Tenant Design
+### Mapping Data
 
-Each **Store** acts as a tenant.
+* `category_product_types`
 
-All operational data is scoped by:
+### Operational Data
+
+* `products`
+* `compartments`
+* `inventory`
+* `purchases`
+* `purchase_items`
+* `bills`
+* `bill_items`
+
+### Suggestion Data
+
+* `product_suggestions`
+* `category_suggestions`
+
+## Entity Meaning
+
+### User
+
+Authenticated user account.
+
+Key fields:
+
+* `id`
+* `email`
+* `full_name`
+* `password_hash`
+* `role`
+* `is_active`
+* `created_at`
+
+### UserSession
+
+Stored refresh-token session.
+
+Key fields:
+
+* `id`
+* `user_id`
+* `refresh_token_hash`
+* `expires_at`
+* `is_revoked`
+* `created_at`
+
+### Category
+
+Broad store category such as `Supermart`, `Medical`, or `Clothing`.
+
+### ProductType
+
+Generic item type such as `Milk`, `Juice`, or `Tablet`.
+
+### CategoryProductType
+
+Mapping table that links categories to allowed product types.
+
+### Product
+
+Actual sellable item.
+
+Key fields:
+
+* `id`
+* `name`
+* `barcode`
+* `unit`
+* `product_type_id`
+
+### Store
+
+Physical store.
+
+### Vendor
+
+Supplier used for incoming purchases.
+
+### Compartment
+
+Shelf or storage location inside a store.
+
+### Inventory
+
+Core stock table that links store, product, and optional compartment.
+
+Key fields:
 
 * `store_id`
+* `product_id`
+* `compartment_id`
+* `quantity`
+* `status`
+* `updated_at`
 
----
+### Purchase / PurchaseItem
 
-## ✅ 2. Separation of Concerns
+Incoming stock records.
 
-| Type             | Tables                           |
-| ---------------- | -------------------------------- |
-| Master Data      | Store, Product, Category, Vendor |
-| Transaction Data | Inventory, Bill, Purchase        |
-| Structural Data  | Compartment                      |
+`PurchaseItem` stores:
 
----
+* `purchase_id`
+* `product_id`
+* `quantity`
+* `cost_price`
 
-## ✅ 3. Normalization
+### Bill / BillItem
 
-* No redundant data
-* Relationships maintained via foreign keys
-* Ensures consistency and integrity
+Sales records.
 
----
+`BillItem` stores:
 
-## ✅ 4. Core Table Concept
+* `bill_id`
+* `product_id`
+* `quantity`
+* `price`
 
-👉 **Inventory is the CORE table**
+### ProductSuggestion / CategorySuggestion
 
-It connects:
+Tables for capturing missing data suggestions from users.
 
-* Store
-* Product
-* Compartment
+## Relationship Flow
 
----
-
-# 🏬 3. Entity Breakdown
-
----
-
-# 🏬 Store
-
-### Purpose:
-
-Represents a physical store (tenant)
-
-### Why:
-
-* Enables multi-store system
-* Data isolation
-
-### Relationships:
-
-* Store → Compartments (1:N)
-* Store → Inventory (1:N)
-* Store → Bills (1:N)
-* Store → Purchases (1:N)
-
----
-
-# 🗂️ Category
-
-### Purpose:
-
-Classifies products
-
-### Example:
-
-* Grocery
-* Medical
-* Electronics
-
-### Relationships:
-
-* Category → Products (1:N)
-
----
-
-# 📦 Product
-
-### Purpose:
-
-Represents global products
-
-### Example:
-
-* Milk
-* Laptop
-* Bread
-
-### Why:
-
-* Shared across stores
-* Identified via barcode
-
-### Relationships:
-
-* Product → Category (N:1)
-* Product → Inventory (1:N)
-
----
-
-# 🧱 Compartment
-
-### Purpose:
-
-Represents shelves inside a store
-
-### Why:
-
-* Enables physical placement tracking
-* Used in AI optimization
-
-### Relationships:
-
-* Compartment → Store (N:1)
-* Compartment → Inventory (1:N)
-
----
-
-# 🔥 Inventory (CORE TABLE)
-
-### Purpose:
-
-Tracks stock per store and compartment
-
-### Why:
-
-* Central source of truth
-* Drives business logic
-
-### Contains:
-
-* store_id
-* product_id
-* compartment_id
-* quantity
-
-### Relationships:
-
-* Inventory → Store (N:1)
-* Inventory → Product (N:1)
-* Inventory → Compartment (N:1)
-
----
-
-# 🧾 Bill
-
-### Purpose:
-
-Represents a sale transaction
-
-### Why:
-
-* Tracks outgoing stock
-* Enables sales analytics
-
-### Relationships:
-
-* Bill → Store (N:1)
-* Bill → BillItems (1:N)
-
----
-
-# 🧾 BillItem
-
-### Purpose:
-
-Items inside a bill
-
-### Example:
-
-* Milk x2
-* Bread x1
-
-### Relationships:
-
-* BillItem → Bill (N:1)
-* BillItem → Product (N:1)
-
----
-
-# 🚚 Vendor
-
-### Purpose:
-
-Represents suppliers
-
-### Example:
-
-* Distributor
-* Wholesaler
-
----
-
-# 📦 Purchase
-
-### Purpose:
-
-Tracks incoming stock
-
-### Why:
-
-* Records supplier transactions
-* Tracks cost price
-
-### Relationships:
-
-* Purchase → Store (N:1)
-* Purchase → Vendor (N:1)
-* Purchase → PurchaseItems (1:N)
-
----
-
-# 📦 PurchaseItem
-
-### Purpose:
-
-Items inside a purchase
-
-### Relationships:
-
-* PurchaseItem → Purchase (N:1)
-* PurchaseItem → Product (N:1)
-
----
-
-# 🔗 4. Relationship Summary
-
----
-
-## 🧩 Core Flow
-
-```
-Vendor → Purchase → PurchaseItems → Inventory → Bill → Customer
+```text
+Category <-> CategoryProductType <-> ProductType -> Product
 ```
 
----
-
-## 🏬 Store-Centric Design
-
-```
-Store
- ├── Compartment
- ├── Inventory
- ├── Bill → BillItems
- └── Purchase → PurchaseItems
+```text
+Store -> Compartment
+Store -> Inventory
+Store -> Purchase -> PurchaseItem
+Store -> Bill -> BillItem
+Vendor -> Purchase
+Product -> Inventory / PurchaseItem / BillItem
+User -> UserSession
 ```
 
----
+## Current Constraints
 
-## 📦 Product Flow
+Important uniqueness constraints:
 
-```
-Category → Product → Inventory → BillItem / PurchaseItem
-```
+* `inventory(store_id, product_id, compartment_id, status)`
+* `category_product_types(category_id, product_type_id)`
 
----
+Soft delete is used on:
 
-# 🧠 5. Key Design Decisions
-
----
-
-## 🔥 1. Inventory as Bridge Table
-
-Why:
-
-* Connects store, product, and compartment
-* Prevents duplication
-* Tracks real-time stock
-
----
-
-## 🔥 2. Purchase Instead of Direct Vendor Link
-
-Why:
-
-* Tracks quantity, cost, time
-* Enables auditing
-
----
-
-## 🔥 3. Bill as Transaction Layer
-
-Why:
-
-* Separates sales logic from inventory
-* Enables analytics
-
----
-
-## 🔥 4. Compartment for AI
-
-Why:
-
-* Enables shelf optimization
-* Allows physical mapping
-
----
-
-# ⚙️ 6. Constraints & Integrity
-
----
-
-## ✅ Foreign Keys
-
-Ensure valid relationships
-
----
-
-## ✅ Unique Constraint (Inventory)
-
-Prevents duplicate:
-
-```
-(store_id, product_id, compartment_id)
-```
-
----
-
-## ✅ Cascading Deletes
-
-* Deleting store removes related data
-* Maintains clean database
-
----
-
-# 🚀 7. Scalability Considerations
-
----
-
-## ✔ Multi-store support
-
-Using `store_id` everywhere
-
----
-
-## ✔ Future AI Integration
-
-* Placement optimization
-* Demand prediction
-
----
-
-## ✔ Redis Integration
-
-* Cache inventory
-* Speed up reads
-
----
-
-## ✔ Role-Based Access (Future)
-
-* Admin
-* Manager
-* Staff
-
----
-
-# 🎤 8. Interview Summary
-
----
-
-### 💬 Explain in 20 seconds:
-
-> “I designed a normalized relational database where inventory acts as the core bridge between store, product, and compartments. The system supports multi-store architecture, tracks both incoming and outgoing stock through purchase and billing modules, and is extensible for AI-based optimization.”
-
----
-
-# 🎯 9. Conclusion
-
-This design ensures:
-
-* ✅ Scalability
-* ✅ Maintainability
-* ✅ Real-world mapping
-* ✅ AI readiness
-* ✅ Clean architecture
-
----
-
-# 🚀 Next Steps
-
-* Implement CRUD operations
-* Build APIs
-* Add authentication
-* Integrate AI modules
-
----
+* categories
+* product types
+* products
+* stores
+* vendors

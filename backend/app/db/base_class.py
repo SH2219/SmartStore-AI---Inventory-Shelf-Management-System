@@ -1,4 +1,8 @@
-from sqlalchemy import Column, Boolean
+from sqlalchemy import Boolean, Column
+from sqlalchemy.orm import declarative_base
+
+Base = declarative_base()
+
 
 class SoftDeleteMixin:
     """

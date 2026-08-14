@@ -1,30 +1,20 @@
 from pydantic import BaseModel
 
-# -------------------------------
-# Base schema (shared fields)
-# -------------------------------
 
 class CategoryBase(BaseModel):
-    
     # Name of the category (e.g., Grocery, Medical)
-    name:str
-    
-# -------------------------------
-# Schema used when creating category
-# -------------------------------
+    name: str
+
 
 class CategoryCreate(CategoryBase):
-    # Inherits all fields from CategoryBase
-    # No extra fields needed for now
+    # Inherits all fields from CategoryBase.
     pass
 
-# Inherits all fields from CategoryBase
-    # No extra fields needed for now
-    
+
 class CategoryResponse(CategoryBase):
-    # ID comes from database (auto-generated)
+    # ID comes from database (auto-generated).
     id: int
-    
+
     class Config:
-        # Allows SQLAlchemy model → Pydantic conversion
+        # Allows SQLAlchemy model -> Pydantic conversion.
         from_attributes = True

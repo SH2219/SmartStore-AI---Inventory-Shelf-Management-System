@@ -1,123 +1,99 @@
-# 🏗️ System Design
+# SmartStore AI - System Design
 
 ## Overview
 
-The system is a full-stack application consisting of:
+The current repository is primarily a backend application.
 
-* Frontend (React + Redux)
-* Backend (FastAPI)
-* Database (PostgreSQL)
-* Cache (Redis)
-* GenAI Layer (LLM APIs)
+Implemented parts:
 
-## High-Level Flow
+* FastAPI backend
+* PostgreSQL persistence through SQLAlchemy
+* pgvector extension enabled in PostgreSQL for future semantic retrieval
+* Redis caching for selected read paths
+* startup seeding for default categories and product types
 
-1. User interacts with frontend
-2. API calls go to FastAPI backend
-3. Backend processes logic + GenAI
-4. Data stored in PostgreSQL
-5. Redis used for caching
+Placeholder or future parts:
 
-## Key Modules
+* frontend application
+* AI recommendation engine
+* analytics dashboards
+* background jobs
 
-* Inventory Management
-* Billing System
-* AI Recommendation Engine
-* Analytics Dashboard
+## Current High-Level Flow
 
-## ⚡ Redis Integration
+```text
+Client
+-> FastAPI routes
+-> Pydantic validation
+-> service layer
+-> CRUD layer
+-> SQLAlchemy models
+-> PostgreSQL
+```
 
-Redis is used as an in-memory data store to improve system performance, reduce database load, and enable real-time features.
+Redis is used as a cache for some read-heavy backend flows.
 
----
+## Current Key Modules
 
-### 🔹 Why Redis?
+* auth
+* categories
+* product types
+* products
+* stores
+* vendors
+* compartments
+* inventory
+* purchases and purchase items
+* bills and bill items
+* category and product suggestions
 
-* Faster data access compared to PostgreSQL
-* Reduces repeated database queries
-* Supports caching and background job queues
-* Improves response time for frequently accessed data
+## Redis Usage In Current Code
 
----
+Redis is currently used for cache-backed reads in service modules such as:
 
-## 🧩 Use Cases in This System
+* categories
+* product types
+* products
+* stores
+* vendors
+* inventory
 
-### 1. Inventory Caching
+Examples of current cache key patterns:
 
-Frequently accessed inventory data is cached in Redis.
+* `categories`
+* `product_types`
+* `products`
+* `stores`
+* `vendors`
+* `inventory`
+* `inventory:store_{store_id}`
+* `inventory:store_{store_id}:status_{status}`
 
-Example:
-inventory:store_{store_id}
+## What Is Not Implemented Yet
 
-This avoids repeated database queries for dashboard views.
+The current codebase does not implement:
 
----
+* barcode-specific Redis caches
+* AI recommendation caches
+* dashboard metric caches
+* Redis-backed job queues
+* indexed knowledge documents or vector-search API routes
 
-### 2. Product Lookup (Barcode Scan)
+Those are future design possibilities, not current behavior.
 
-Product details are cached using barcode as key.
+## Startup Flow
 
-Example:
-product:barcode_{barcode}
+```text
+FastAPI app starts
+-> repair legacy schema
+-> create tables
+-> include API routers
+-> seed default categories and product types
+```
 
-This ensures instant response during billing.
+## Design Notes
 
----
-
-### 3. AI Recommendation Caching
-
-GenAI-generated recommendations are stored temporarily.
-
-Example:
-ai:recommendation:store_{store_id}
-
-This reduces repeated AI calls and improves performance.
-
----
-
-### 4. Real-Time Dashboard Metrics
-
-Store metrics such as daily sales or low stock alerts.
-
-Example:
-metrics:sales_today
-metrics:low_stock
-
----
-
-### 5. Background Job Queue
-
-Redis is used as a queue for asynchronous processing.
-
-Use cases:
-
-* AI recommendation generation
-* Report generation
-* Data aggregation
-
----
-
-## 🔄 Data Flow with Redis
-
-1. Client sends request to backend
-2. Backend checks Redis cache
-3. If data exists → return from Redis
-4. If not → fetch from PostgreSQL
-5. Store result in Redis for future use
-
----
-
-## ⚠️ Important Notes
-
-* Redis is used only for temporary and cached data
-* PostgreSQL remains the source of truth
-* Cache invalidation is required when inventory updates
-
----
-
-## 🚀 Benefits
-
-* Reduced API response time
-* Lower database load
-* Better scalability
-* Efficient AI usage
+* PostgreSQL is the source of truth
+* Redis is used only for temporary cached data
+* write operations commit through the database, not Redis
+* the repo currently contains backend code only

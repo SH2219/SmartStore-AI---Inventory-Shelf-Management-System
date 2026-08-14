@@ -1,18 +1,20 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
-from app.db.base import Base
-from app.db.base_class import SoftDeleteMixin
+
+from app.db.base_class import Base, SoftDeleteMixin
+
 
 class Product(Base, SoftDeleteMixin):
     """
-    Product = global item
+    Product = actual sellable product.
 
-    Shared across all stores.
+    This is the real item that comes from vendors
+    and is stored in inventory and sold in billing.
 
     Example:
-    - Milk
-    - Laptop
-    - Medicine
+    - Amul Toned Milk 500ml
+    - Cadbury Dairy Milk 50g
+    - Tropicana Orange Juice 1L
     """
 
     __tablename__ = "products"
@@ -22,30 +24,30 @@ class Product(Base, SoftDeleteMixin):
     barcode = Column(String, unique=True, index=True)
     unit = Column(String)
 
-    # Many products → one category
-    category_id = Column(
+    # Many products -> one product type
+    product_type_id = Column(
         Integer,
-        ForeignKey("categories.id", ondelete="CASCADE"),
-        nullable=False
+        ForeignKey("product_types.id", ondelete="CASCADE"),
+        nullable=False,
     )
 
-    category = relationship("Category", back_populates="products")
+    product_type = relationship("ProductType", back_populates="products")
 
-    # One product → many inventory records
+    # One product -> many inventory records
     inventory_items = relationship(
         "Inventory",
         back_populates="product",
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )
 
     # One product -> many bill items
     bill_items = relationship(
         "BillItem",
-        back_populates="product"
+        back_populates="product",
     )
 
     # One product -> many purchase items
     purchase_items = relationship(
         "PurchaseItem",
-        back_populates="product"
+        back_populates="product",
     )

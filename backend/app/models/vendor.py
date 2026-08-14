@@ -1,7 +1,8 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from app.db.base import Base
-from app.db.base_class import SoftDeleteMixin
+
+from app.db.base_class import Base, SoftDeleteMixin
+
 
 class Vendor(Base, SoftDeleteMixin):
     """

@@ -1,226 +1,116 @@
-# 🧠 SmartStore AI - GenAI Powered Inventory & Shelf Management System
+# SmartStore AI
 
-An intelligent retail management system that combines inventory tracking, billing, and **GenAI-powered insights** to optimize shelf utilization and stock management.
+SmartStore AI is a FastAPI backend for inventory, shelf, purchase, billing, master-data, and auth workflows.
 
----
+## Current Repo Status
 
-## 🚀 Overview
+This repository currently contains:
 
-SmartStore AI is designed to solve real-world retail challenges such as inefficient inventory tracking, poor shelf utilization, and lack of data-driven decision-making.
+* a working backend under `backend/app`
+* project documentation under `docs/`
+* an empty `frontend/` placeholder directory
 
-The system enables:
+This repository does not currently contain an implemented frontend application, AI API routes, analytics dashboards, or background workers.
 
-* 📦 Real-time inventory tracking
-* 🧠 GenAI-based recommendations
-* 📷 Barcode-based product scanning
-* 💰 Integrated billing system
-* 📊 Sales analytics and insights
+## Current Backend Scope
 
----
+The backend implements:
 
-## 🎯 Problem Statement
+* auth with register, login, refresh, logout, and current-user endpoints
+* category, product type, product, store, and vendor management
+* compartment management
+* inventory management
+* purchase and purchase-item management
+* bill and bill-item management
+* category and product suggestions
 
-Retail stores often face:
+## Core Domain Model
 
-* Manual inventory tracking
-* Overstocking and stockouts
-* Inefficient shelf space utilization
+The main domain split is:
 
-This project provides a smart solution using automation and Generative AI.
+* `Category` -> store/business category such as `Supermart` or `Medical`
+* `ProductType` -> generic item type such as `Milk` or `Tablet`
+* `Product` -> actual sellable item such as a branded or vendor-supplied product
 
----
+## Main Flow
 
-## 🏗️ Tech Stack
+1. Create a store
+2. Load categories
+3. Load product types for a selected category
+4. Create actual products
+5. Add inventory for products in stores and compartments
+6. Record purchases and bills
 
-### Frontend
+## Tech Stack In This Repo
 
-* React
-* Redux
+* Backend: FastAPI
+* ORM: SQLAlchemy
+* Database: PostgreSQL 16 with pgvector
+* Cache: Redis
+* Validation: Pydantic
 
-### Backend
-
-* FastAPI (Python)
-
-### Database
-
-* PostgreSQL
-
-### Caching / Queue
-
-* Redis
-
-### 🤖 AI / GenAI
-
-* OpenAI API (or similar LLM)
-* Python (prompt engineering)
-* Rule-based + AI hybrid approach
-
----
-
-## 🧩 System Architecture
-
-* Frontend communicates with FastAPI backend via REST APIs
-* Backend handles business logic and GenAI processing
-* PostgreSQL stores structured data
-* Redis is used for caching and performance
-
----
-
-## 🤖 GenAI Integration
-
-This system integrates Generative AI to enhance decision-making in retail operations.
-
-### 🔹 Use Cases
-
-* **Shelf Optimization Suggestions**
-
-  * Suggests how products should be distributed across compartments based on capacity and demand
-
-* **Inventory Insights**
-
-  * Provides recommendations such as:
-
-    * "Restock 50 units of milk"
-    * "Reduce stock of slow-moving items"
-
-* **Natural Language Queries (Future Scope)**
-
-  * Example:
-
-    * "Which products are running low?"
-    * "What should I restock this week?"
-
----
-
-### 🔹 Approach
-
-* Uses LLM APIs (e.g., OpenAI or similar)
-* Combines structured data (inventory, sales) with prompts
-* Generates actionable insights for store owners
-
----
-
-### 🔹 Note
-
-GenAI is used for **decision support and recommendations**, not as a fully autonomous system.
-
----
-
-## 🗄️ Database Design
-
-### Core Tables:
-
-* Category
-* Product
-* Store
-* Compartment
-* Inventory ⭐ (core table)
-* Vendor
-* Bill
-* Bill Items
-
-### Key Concept:
-
-The **Inventory table acts as the central bridge** connecting products, stores, and compartments.
-
----
-
-## 🔄 System Flow
-
-### 📥 Stock Entry
-
-1. Scan barcode
-2. Identify product
-3. Assign compartment
-4. Update inventory
-
----
-
-### 🛒 Billing
-
-1. Scan product
-2. Add to cart
-3. Generate bill
-4. Deduct inventory
-
----
-
-### 🤖 AI Processing
-
-1. Analyze inventory + sales data
-2. Generate recommendations
-3. Suggest:
-
-   * Shelf placement
-   * Reorder quantity
-
----
-
-## 🔄 Features
-
-### 📦 Inventory Management
-
-* Track product quantity per store and shelf
-* Real-time updates
-
-### 🛒 Billing System
-
-* Barcode-based product scanning
-* Automatic inventory deduction
-
-### 🧠 AI Recommendations
-
-* Smart shelf placement
-* Demand prediction insights
-
-### 📊 Analytics Dashboard
-
-* Sales trends
-* Low stock alerts
-* Fast/slow moving products
-
----
-
-## 📁 Project Structure
-
-```bash
-smartstore-ai/
-│
-├── backend/
-├── frontend/
-├── docs/
-└── README.md
-```
-
----
-
-## ⚙️ Setup Instructions
-
-### Backend
+## Backend Setup
 
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
-### Frontend
+Swagger UI is available at:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Docker Setup (Backend + PostgreSQL + Redis)
+
+Use Docker Compose from the repository root:
 
 ```bash
-cd frontend
-npm install
-npm start
+docker compose up --build
 ```
 
----
+This starts:
 
-## 📚 Documentation
+* `api` (FastAPI backend) on `http://127.0.0.1:8000`
+* `db` (PostgreSQL 16 with pgvector 0.8.3) on port `5432`
+* `redis` on port `6379`
 
-Detailed documentation is available in the `docs/` folder:
+Swagger UI:
 
-- Problem Statement  
-- System Design  
-- Database Design  
-- API Design  
-- GenAI Design  
-- Setup Guide  
+```text
+http://127.0.0.1:8000/docs
+```
+
+Stop all services:
+
+```bash
+docker compose down
+```
+
+Stop and remove volumes (fresh database):
+
+```bash
+docker compose down -v
+```
+
+## Frontend
+
+`frontend/` is currently a placeholder and does not yet contain an app to run.
+
+## Documentation
+
+The `docs/` folder describes the current backend structure plus clearly marked future roadmap areas.
+
+Docker deep-dive guide:
+
+* [docs/12-docker-from-scratch-guide.md](docs/12-docker-from-scratch-guide.md)
+
+Docker, RAG, and LangChain learning roadmap:
+
+* [docs/13-docker-rag-langchain-learning-plan.md](docs/13-docker-rag-langchain-learning-plan.md)
+
+Detailed RAG loading and chunking implementation lesson:
+
+* [docs/14-rag-loading-chunking-implementation-guide.md](docs/14-rag-loading-chunking-implementation-guide.md)

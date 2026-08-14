@@ -1,396 +1,225 @@
-# 🧠 SmartStore AI – Schema (Pydantic) Design Documentation
+# SmartStore AI - Schema Design
 
----
+## Overview
 
-# 📌 1. Overview
+Schemas define what the current API accepts and returns.
 
-Schemas in SmartStore AI are implemented using **Pydantic** and serve as the **data validation and API contract layer**.
+The schema package currently includes:
 
-They define:
+* auth schemas
+* category schemas
+* product type schemas
+* product schemas
+* store schemas
+* vendor schemas
+* compartment schemas
+* inventory schemas
+* purchase and purchase-item schemas
+* bill and bill-item schemas
+* suggestion schemas
 
-* What data the API accepts (request)
-* What data the API returns (response)
+## Auth Schemas
 
----
+Current request schemas:
 
-# 🧱 2. Why Schemas Are Needed
+* `UserRegister`
+* `UserLogin`
+* `RefreshTokenRequest`
+* `LogoutRequest`
 
----
+Current response schemas:
 
-## ❌ Problem Without Schemas
+* `AccessTokenResponse`
+* `TokenPairResponse`
+* `CurrentUserResponse`
 
-If we directly use database models:
+## Category Schema
 
-* No input validation ❌
-* Risk of invalid data ❌
-* Tight coupling between DB and API ❌
-
----
-
-## ✅ Solution: Schemas
-
-Schemas provide:
-
-* Data validation ✅
-* Clear API structure ✅
-* Separation of concerns ✅
-
----
-
-# 🧠 3. Architecture Role
-
----
-
-## 🧩 Backend Layers
-
-```text
-Client → API → Schemas → Service → CRUD → Database (Models)
-```
-
----
-
-## 📌 Responsibilities
-
-| Layer    | Responsibility            |
-| -------- | ------------------------- |
-| Schemas  | Validate & structure data |
-| Models   | Represent DB tables       |
-| CRUD     | DB operations             |
-| Services | Business logic            |
-
----
-
-# 🔁 4. Schema Pattern Used
-
----
-
-We follow a **3-layer schema pattern**:
-
----
-
-## 🔹 1. Base Schema
-
-Contains common fields
-
-```python
-class ProductBase(BaseModel):
-    name: str
-```
-
----
-
-## 🔹 2. Create Schema
-
-Used for API input (POST requests)
-
-```python
-class ProductCreate(ProductBase):
-    pass
-```
-
----
-
-## 🔹 3. Response Schema
-
-Used for API output
-
-```python
-class ProductResponse(ProductBase):
-    id: int
-```
-
----
-
-## 🎯 Why This Pattern?
-
-* Avoid duplication
-* Clean structure
-* Easy to scale
-
----
-
-# 🏬 5. Schema Breakdown
-
----
-
-# 🗂️ Category Schema
-
-### Purpose:
-
-Defines product categories
-
-### Fields:
+Create:
 
 * `name`
 
-### Usage:
+Response:
 
-* Create new category
-* Return category list
+* `id`
+* `name`
 
----
+## Product Type Schema
 
-# 📦 Product Schema
+Create:
 
-### Purpose:
+* `name`
 
-Represents products
+Response:
 
-### Fields:
+* `id`
+* `name`
 
-* name
-* barcode
-* unit
-* category_id
+## Product Schema
 
-### Relationship:
+Create:
 
-* Linked to Category
+* `name`
+* `barcode`
+* `unit`
+* `product_type_id`
 
----
+Response:
 
-# 🏬 Store Schema
+* `id`
+* `name`
+* `barcode`
+* `unit`
+* `product_type_id`
 
-### Purpose:
+Search response also includes:
 
-Represents store (tenant)
+* `product_type_name`
+* `total_inventory`
+* `allocated_inventory`
+* `unallocated_inventory`
 
-### Fields:
+## Store Schema
 
-* name
-* location
+Create:
 
----
+* `name`
+* `location`
 
-# 🧱 Compartment Schema
+Response:
 
-### Purpose:
+* `id`
+* `name`
+* `location`
 
-Represents shelves
+## Vendor Schema
 
-### Fields:
+Create:
 
-* name
-* capacity
-* store_id
+* `name`
+* `contact`
 
----
+Response:
 
-# 🔥 Inventory Schema (CORE)
+* `id`
+* `name`
+* `contact`
 
-### Purpose:
+## Compartment Schema
 
-Tracks stock
+Create:
 
-### Fields:
+* `name`
+* `capacity`
+* `store_id`
 
-* store_id
-* product_id
-* compartment_id
-* quantity
+Response:
 
-### Why Important:
+* `id`
+* `name`
+* `capacity`
+* `store_id`
 
-* Central data flow
-* Used in all operations
+## Inventory Schema
 
----
+Create:
 
-# 🧾 Bill Schema
+* `store_id`
+* `product_id`
+* `compartment_id`
+* `quantity`
+* `status`
 
-### Purpose:
+Validation behavior:
 
-Represents sales
+* `status` is `allocated` or `unallocated`
+* allocated inventory must include `compartment_id`
+* unallocated inventory clears `compartment_id`
 
-### Fields:
+Response:
 
-* store_id
-* created_at
+* `id`
+* `store_id`
+* `product_id`
+* `compartment_id`
+* `quantity`
+* `status`
 
----
+## Transaction Schemas
 
-# 🧾 BillItem Schema
+### Purchase
 
-### Purpose:
+Create:
 
-Represents items in bill
+* `store_id`
+* `vendor_id`
 
-### Fields:
+Response:
 
-* bill_id
-* product_id
-* quantity
-* price
+* `id`
+* `store_id`
+* `vendor_id`
+* `created_at`
 
----
+### Purchase Item
 
-# 📦 Purchase Schema
+Create:
 
-### Purpose:
+* `purchase_id`
+* `product_id`
+* `quantity`
+* `cost_price`
 
-Represents stock entry
+Response:
 
-### Fields:
+* `id`
+* `purchase_id`
+* `product_id`
+* `quantity`
+* `cost_price`
 
-* store_id
-* vendor_id
+### Bill
 
----
+Create:
 
-# 📦 PurchaseItem Schema
+* `store_id`
 
-### Purpose:
+Response:
 
-Items inside purchase
+* `id`
+* `store_id`
+* `created_at`
 
-### Fields:
+### Bill Item
 
-* purchase_id
-* product_id
-* quantity
-* cost_price
+Create:
 
----
+* `bill_id`
+* `product_id`
+* `quantity`
+* `price`
 
-# 🧠 6. Key Design Decisions
+Response:
 
----
+* `id`
+* `bill_id`
+* `product_id`
+* `quantity`
+* `price`
 
-## 🔥 1. Separate Schemas from Models
+## Suggestion Schemas
 
-Why:
+### Product Suggestion
 
-* Avoid exposing DB directly
-* Maintain security
+Create and response fields:
 
----
+* `name`
+* `barcode`
+* `suggested_by`
 
-## 🔥 2. Use Create vs Response
+### Category Suggestion
 
-Why:
+Create and response fields:
 
-* Request should not include ID
-* Response must include ID
-
----
-
-## 🔥 3. Use `from_attributes = True`
-
-Why:
-
-* Convert SQLAlchemy → Pydantic
-* Simplifies response handling
-
----
-
-## 🔥 4. No Business Logic in Schemas
-
-Schemas are only for:
-
-* Validation
-* Structure
-
-NOT for:
-
-* DB operations
-* Logic
-
----
-
-# ⚙️ 7. Validation Capabilities
-
-Schemas automatically validate:
-
-* Data types (int, str)
-* Required fields
-* Optional fields
-
----
-
-## Example:
-
-```json
-{
-  "name": 123
-}
-```
-
-❌ Invalid (name must be string)
-
----
-
-# 🔗 8. Relationship with Models
-
----
-
-## Mapping
-
-```text
-Schema → Model → Database
-```
-
-Example:
-
-```text
-ProductCreate → Product → products table
-```
-
----
-
-# 🚀 9. Benefits
-
----
-
-## ✅ Clean API Design
-
-Clear request/response format
-
----
-
-## ✅ Security
-
-Prevents unwanted data
-
----
-
-## ✅ Maintainability
-
-Easy to modify fields
-
----
-
-## ✅ Scalability
-
-Supports large systems
-
----
-
-# 🎤 10. Interview Summary
-
----
-
-### 💬 Explain in 20 seconds:
-
-> “I used Pydantic schemas to validate API requests and structure responses. I followed a Base/Create/Response pattern to ensure clean separation from database models and maintain a scalable API design.”
-
----
-
-# 🎯 11. Conclusion
-
-Schemas ensure:
-
-* ✅ Data validation
-* ✅ Clean architecture
-* ✅ API consistency
-* ✅ Safe data handling
-
----
-
-# 🚀 Next Steps
-
-* Implement CRUD layer
-* Build API endpoints
-* Add validation rules
-* Integrate authentication
-
----
+* `name`
+* `suggested_by`

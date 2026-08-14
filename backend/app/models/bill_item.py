@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer
 from sqlalchemy.orm import relationship
-from app.db.base import Base
+
+from app.db.base_class import Base
+
 
 class BillItem(Base):
     """
@@ -14,15 +16,9 @@ class BillItem(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    bill_id = Column(
-        Integer,
-        ForeignKey("bills.id", ondelete="CASCADE")
-    )
+    bill_id = Column(Integer, ForeignKey("bills.id", ondelete="CASCADE"))
 
-    product_id = Column(
-        Integer,
-        ForeignKey("products.id")
-    )
+    product_id = Column(Integer, ForeignKey("products.id"))
 
     quantity = Column(Integer)
     price = Column(Integer)

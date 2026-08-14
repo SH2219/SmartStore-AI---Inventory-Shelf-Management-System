@@ -1,7 +1,7 @@
-from pydantic import BaseModel
-from pydantic import model_validator
-from typing import Literal
-from typing import Optional
+from typing import Literal, Optional
+
+from pydantic import BaseModel, model_validator
+
 
 # -------------------------------
 # Base schema

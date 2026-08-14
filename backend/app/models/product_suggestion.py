@@ -1,8 +1,9 @@
 from sqlalchemy import Column, Integer, String
-from app.db.base import Base
+
+from app.db.base_class import Base
+
 
 class ProductSuggestion(Base):
-    
     """
     Stores user-suggested products.
 

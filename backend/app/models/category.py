@@ -1,15 +1,18 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from app.db.base import Base
-from app.db.base_class import SoftDeleteMixin
+
+from app.db.base_class import Base, SoftDeleteMixin
+
+
 class Category(Base, SoftDeleteMixin):
     """
-    Category = classification of products
+    Category = broad store/business category.
 
     Example:
-    - Grocery
+    - Supermart
     - Medical
-    - Electronics
+    - Wine Shop
+    - Clothing
     """
 
     __tablename__ = "categories"
@@ -17,9 +20,17 @@ class Category(Base, SoftDeleteMixin):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, nullable=False)
 
-    # One category → many products
-    products = relationship(
-        "Product",
+    # One category -> many category/product-type mapping rows
+    product_type_links = relationship(
+        "CategoryProductType",
         back_populates="category",
-        cascade="all, delete"
+        cascade="all, delete-orphan",
+    )
+
+    # One category -> many product types through mapping rows
+    product_types = relationship(
+        "ProductType",
+        secondary="category_product_types",
+        back_populates="categories",
+        viewonly=True,
     )

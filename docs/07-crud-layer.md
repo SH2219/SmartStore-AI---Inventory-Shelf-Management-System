@@ -1,450 +1,102 @@
-# 🧠 SmartStore AI – CRUD Layer Documentation
+# SmartStore AI - CRUD Layer
 
----
+## Overview
 
-# 📌 1. Overview
+The CRUD layer handles direct database operations using SQLAlchemy sessions.
 
-The CRUD layer in SmartStore AI is responsible for handling all **database operations** using SQLAlchemy.
+Current CRUD modules include:
 
-CRUD stands for:
+* `category`
+* `product_type`
+* `product`
+* `store`
+* `vendor`
+* `compartment`
+* `inventory`
+* `purchase`
+* `purchase_item`
+* `bill`
+* `bill_item`
+* `product_suggestion`
+* `category_suggestion`
+* `user`
+* `user_session`
 
-* **C** → Create
-* **R** → Read
-* **U** → Update
-* **D** → Delete
+## Current Responsibilities
 
-This layer acts as an **abstraction between API and database**, ensuring clean architecture and maintainability.
+CRUD modules are responsible for:
 
----
+* row creation
+* list and detail reads
+* updates
+* deletes or soft deletes
+* direct query composition
 
-# 🧱 2. Architecture Position
+They are not responsible for:
 
----
+* HTTP handling
+* route-level error responses
+* Redis cache invalidation
+* token generation
 
-## 🧩 Backend Flow
+## Product Type CRUD
 
-```text
-Client → API Routes → CRUD Layer → Database (Models)
-```
+Current product-type CRUD supports:
 
----
+* create
+* get all active rows
+* get by ID
+* get by category
+* update
+* soft delete
 
-## 📌 Responsibilities
+## Product CRUD
 
-| Layer   | Responsibility           |
-| ------- | ------------------------ |
-| API     | Handles request/response |
-| CRUD    | DB interaction           |
-| Models  | DB structure             |
-| Schemas | Validation               |
+Product CRUD handles actual sellable products with:
 
----
+* `name`
+* `barcode`
+* `unit`
+* `product_type_id`
 
-# 🧠 3. Why CRUD Layer is Important
+It also supports product search with inventory totals.
 
----
+## Inventory CRUD
 
-## ❌ Without CRUD Layer
+Inventory CRUD supports:
 
-* DB logic inside routes ❌
-* Hard to maintain ❌
-* Code duplication ❌
+* list all inventory
+* get by store
+* get by store and status
+* get by ID
+* create-or-increment behavior
+* update
+* delete
 
----
+## Auth CRUD
 
-## ✅ With CRUD Layer
+Auth-related CRUD supports:
 
-* Centralized DB logic ✅
-* Reusable functions ✅
-* Clean separation ✅
+* user creation
+* user lookup by email
+* session creation
+* refresh-token session lookup
+* refresh-token session revocation
 
----
+## Soft Delete Strategy
 
-# 🔁 4. CRUD Operations Explained
+Soft delete is currently used for:
 
----
+* category
+* product type
+* product
+* store
+* vendor
 
-## 🟢 CREATE
+Hard delete or direct delete behavior is currently used for:
 
-Creates a new record in DB
-
-### Steps:
-
-1. Convert schema → model
-2. Add to session
-3. Commit
-4. Refresh
-
----
-
-## 🔵 READ
-
-Fetch data from DB
-
-### Types:
-
-* Get all
-* Get by ID
-* Filtered queries
-
----
-
-## 🟡 UPDATE
-
-Modify existing data
-
-### Steps:
-
-1. Fetch record
-2. Update fields
-3. Commit
-4. Refresh
-
----
-
-## 🔴 DELETE
-
-Two types used:
-
-### 1. Soft Delete
-
-```text
-is_deleted = True
-```
-
-### 2. Hard Delete
-
-```text
-db.delete(obj)
-```
-
----
-
-# 🧠 5. Soft Delete Strategy
-
----
-
-## ✅ Used For:
-
-* Product
-* Category
-* Store
-* Vendor
-
----
-
-## ❌ Not Used For:
-
-* Inventory
-* Compartment
-* Bill
-* Purchase
-
----
-
-## 🎯 Reason
-
-| Type             | Logic                |
-| ---------------- | -------------------- |
-| Master Data      | Preserve history     |
-| Transaction Data | Must remain accurate |
-| Structural Data  | Can be removed       |
-
----
-
-# 🔥 6. Inventory Special Logic
-
----
-
-Inventory is not simple CRUD.
-
----
-
-## 🔁 Logic:
-
-```text
-If record exists → update quantity  
-Else → create new record
-```
-
----
-
-## 🎯 Why?
-
-* Prevent duplicate entries
-* Maintain accurate stock
-
----
-
-# 🧠 7. Key SQLAlchemy Concepts Used
-
----
-
-## ✅ Session
-
-```python
-db: Session
-```
-
-👉 Handles DB connection
-
----
-
-## ✅ Add
-
-```python
-db.add(obj)
-```
-
-👉 Adds object to session
-
----
-
-## ✅ Commit
-
-```python
-db.commit()
-```
-
-👉 Saves to DB
-
----
-
-## ✅ Refresh
-
-```python
-db.refresh(obj)
-```
-
-👉 Updates object with DB values
-
----
-
-## ✅ Query
-
-```python
-db.query(Model)
-```
-
-👉 Fetch data
-
----
-
-## ✅ Filter
-
-```python
-.filter(Model.id == value)
-```
-
-👉 Apply condition
-
----
-
-# 🧠 8. Standard CRUD Pattern
-
----
-
-## 🔹 Create
-
-```python
-obj = Model(**data)
-db.add(obj)
-db.commit()
-db.refresh(obj)
-return obj
-```
-
----
-
-## 🔹 Read
-
-```python
-db.query(Model).all()
-```
-
----
-
-## 🔹 Update
-
-```python
-obj.field = new_value
-db.commit()
-```
-
----
-
-## 🔹 Delete (Soft)
-
-```python
-obj.is_deleted = True
-db.commit()
-```
-
----
-
-# 🔗 9. CRUD Modules
-
----
-
-## 📦 Category CRUD
-
-* Create category
-* Fetch categories
-* Update category
-* Soft delete
-
----
-
-## 📦 Product CRUD
-
-* Create product
-* Fetch products
-* Update product
-* Soft delete
-
----
-
-## 🏬 Store CRUD
-
-* Create store
-* Fetch stores
-* Soft delete
-
----
-
-## 🧱 Compartment CRUD
-
-* Create compartment
-* Fetch compartments
-* Hard delete
-
----
-
-## 🔥 Inventory CRUD (CORE)
-
-* Add/update stock
-* Fetch inventory
-* Hard delete
-
----
-
-## 🧾 Bill CRUD
-
-* Create bill
-* Fetch bills
-* No delete
-
----
-
-## 📦 Purchase CRUD
-
-* Create purchase
-* Fetch purchases
-* No delete
-
----
-
-## 🚚 Vendor CRUD
-
-* Create vendor
-* Fetch vendors
-* Soft delete
-
----
-
-# 🧠 10. Design Decisions
-
----
-
-## 🔥 1. Separate CRUD per entity
-
-Why:
-
-* Modular design
-* Easy to maintain
-
----
-
-## 🔥 2. Use Soft Delete
-
-Why:
-
-* Prevent data loss
-* Maintain relationships
-
----
-
-## 🔥 3. No Delete for Financial Data
-
-Why:
-
-* Audit requirements
-* Data integrity
-
----
-
-## 🔥 4. Inventory Custom Logic
-
-Why:
-
-* Avoid duplicate stock entries
-
----
-
-# 🚀 11. Benefits
-
----
-
-## ✅ Clean Architecture
-
-Separation of concerns
-
----
-
-## ✅ Reusability
-
-Same functions used across APIs
-
----
-
-## ✅ Scalability
-
-Easy to extend
-
----
-
-## ✅ Maintainability
-
-Centralized logic
-
----
-
-# 🎤 12. Interview Summary
-
----
-
-### 💬 Explain in 30 seconds:
-
-> “I implemented a dedicated CRUD layer using SQLAlchemy to abstract database operations from the API. I applied soft delete for master data, avoided deletion for transactional data, and added custom logic in inventory to maintain stock consistency.”
-
----
-
-# 🎯 13. Conclusion
-
-The CRUD layer ensures:
-
-* Structured DB operations
-* Clean separation from API
-* Scalable backend design
-* Safe and maintainable system
-
----
-
-# 🚀 Next Steps
-
-* Build API routes
-* Add validation rules
-* Implement authentication
-* Add caching (Redis)
-
----
+* inventory
+* compartment
+* transactional rows
+* suggestions
+* auth session cleanup through state changes

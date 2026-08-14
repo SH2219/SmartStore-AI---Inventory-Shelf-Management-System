@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, ForeignKey, DateTime
-from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.db.base import Base
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer
+from sqlalchemy.orm import relationship
+
+from app.db.base_class import Base
+
 
 class Purchase(Base):
     """
@@ -15,15 +18,11 @@ class Purchase(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     store_id = Column(
-        Integer,
-        ForeignKey("stores.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("stores.id", ondelete="CASCADE"), nullable=False
     )
 
     vendor_id = Column(
-        Integer,
-        ForeignKey("vendors.id", ondelete="SET NULL"),
-        nullable=True
+        Integer, ForeignKey("vendors.id", ondelete="SET NULL"), nullable=True
     )
 
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -33,7 +32,5 @@ class Purchase(Base):
     vendor = relationship("Vendor", back_populates="purchases")
 
     items = relationship(
-        "PurchaseItem",
-        back_populates="purchase",
-        cascade="all, delete-orphan"
+        "PurchaseItem", back_populates="purchase", cascade="all, delete-orphan"
     )

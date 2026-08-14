@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, ForeignKey, DateTime, String, UniqueConstraint
-from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.db.base import Base
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import relationship
+
+from app.db.base_class import Base
+
 
 class Inventory(Base):
     """
@@ -24,23 +27,17 @@ class Inventory(Base):
 
     # Many inventory rows → one store
     store_id = Column(
-        Integer,
-        ForeignKey("stores.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("stores.id", ondelete="CASCADE"), nullable=False
     )
 
     # Many inventory rows → one product
     product_id = Column(
-        Integer,
-        ForeignKey("products.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("products.id", ondelete="CASCADE"), nullable=False
     )
 
     # Many inventory rows → one compartment
     compartment_id = Column(
-        Integer,
-        ForeignKey("compartments.id", ondelete="CASCADE"),
-        nullable=True
+        Integer, ForeignKey("compartments.id", ondelete="CASCADE"), nullable=True
     )
 
     quantity = Column(Integer, default=0)

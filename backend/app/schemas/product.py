@@ -1,10 +1,8 @@
 from pydantic import BaseModel
 
-# -------------------------------
-# Base schema for Product
-# -------------------------------
+
 class ProductBase(BaseModel):
-    # Name of product (Milk, Laptop, etc.)
+    # Name of actual sellable product (brand / variant / pack)
     name: str
 
     # Unique barcode for scanning
@@ -13,24 +11,31 @@ class ProductBase(BaseModel):
     # Unit of measurement (kg, liter, piece)
     unit: str
 
-    # Foreign key → Category table
-    category_id: int
+    # Foreign key -> ProductType table
+    product_type_id: int
 
 
-# -------------------------------
-# Used for creating product
-# -------------------------------
 class ProductCreate(ProductBase):
-    # Inherits everything
     pass
 
 
-# -------------------------------
-# Response schema
-# -------------------------------
 class ProductResponse(ProductBase):
     # Database-generated ID
     id: int
 
     class Config:
         from_attributes = True
+
+
+class ProductSearchResponse(ProductResponse):
+    # Human-readable generic product-type label.
+    product_type_name: str
+
+    # Total stock matched for this product.
+    total_inventory: int
+
+    # Stock already allocated to compartments.
+    allocated_inventory: int
+
+    # Stock still waiting for placement.
+    unallocated_inventory: int

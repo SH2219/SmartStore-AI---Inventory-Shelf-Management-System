@@ -1,7 +1,10 @@
-from sqlalchemy import Column, Integer, ForeignKey, DateTime
-from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.db.base import Base
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer
+from sqlalchemy.orm import relationship
+
+from app.db.base_class import Base
+
 
 class Bill(Base):
     """
@@ -16,9 +19,7 @@ class Bill(Base):
 
     # Many bills → one store
     store_id = Column(
-        Integer,
-        ForeignKey("stores.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("stores.id", ondelete="CASCADE"), nullable=False
     )
 
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -27,7 +28,5 @@ class Bill(Base):
 
     # One bill → many items
     items = relationship(
-        "BillItem",
-        back_populates="bill",
-        cascade="all, delete-orphan"
+        "BillItem", back_populates="bill", cascade="all, delete-orphan"
     )

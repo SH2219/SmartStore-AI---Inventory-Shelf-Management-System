@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+
 class PurchaseItemBase(BaseModel):
     # Purchase reference
     purchase_id: int
