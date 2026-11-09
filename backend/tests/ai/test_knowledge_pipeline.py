@@ -1,7 +1,7 @@
 from pathlib import Path  # Build temporary and repository knowledge-directory paths.
 
-from ...app.ai.loaders import load_markdown_documents  # Loading behavior under test.
-from ...app.ai.splitters import split_documents  # Splitting behavior under test.
+from app.ai.loaders import load_markdown_documents  # Loading behavior under test.
+from app.ai.splitters import split_documents  # Splitting behavior under test.
 
 
 # Verify global and store folder conventions produce correct filtering metadata.

@@ -15,14 +15,46 @@ services:
       SECRET_KEY: smartstore-dev-secret-key
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
       REFRESH_TOKEN_EXPIRE_DAYS: 7
+      KNOWLEDGE_DIR: /app/knowledge
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-gemini}
       GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-2}
       GEMINI_EMBEDDING_DIMENSIONS: ${GEMINI_EMBEDDING_DIMENSIONS:-768}
+      KNOWLEDGE_VECTOR_TABLE: ${KNOWLEDGE_VECTOR_TABLE:-knowledge_chunks}
+      KNOWLEDGE_STORE_SLUG_MAP: ${KNOWLEDGE_STORE_SLUG_MAP:-demo-store:1}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
+
+  indexer:
+    profiles:
+      - ai-tools
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartstore-indexer
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:1908@db:5432/smartStore
+      KNOWLEDGE_DIR: /app/knowledge
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-gemini}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-2}
+      GEMINI_EMBEDDING_DIMENSIONS: ${GEMINI_EMBEDDING_DIMENSIONS:-768}
+      KNOWLEDGE_VECTOR_TABLE: ${KNOWLEDGE_VECTOR_TABLE:-knowledge_chunks}
+      KNOWLEDGE_STORE_SLUG_MAP: ${KNOWLEDGE_STORE_SLUG_MAP:-demo-store:1}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - python
+      - -m
+      - app.commands.index_knowledge
+    restart: "no"
 
   db:
     image: pgvector/pgvector:0.8.3-pg16-bookworm

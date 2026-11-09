@@ -19,9 +19,7 @@ def load_markdown_documents(knowledge_dir: Path) -> list[Document]:
         # Use the first directory to identify global versus store-specific knowledge.
         scope = path_parts[0] if path_parts else "unknown"
         # Capture the store folder name only for paths shaped like stores/<store>/<file>.
-        store_slug = (
-            path_parts[1] if scope == "stores" and len(path_parts) > 2 else None
-        )
+        store_slug = path_parts[1] if scope == "stores" and len(path_parts) > 2 else None
 
         # Add one normalized LangChain Document for the current Markdown file.
         documents.append(
