@@ -3,6 +3,7 @@ from fastapi import (
 )
 
 from app.api.routes import (
+    ai,  # Import the AI/RAG route module for registration.
     auth,  # Import the auth route module for registration.
     bill_items,  # Import the bill item route module for registration.
     bills,  # Import the bill route module for registration.
@@ -26,6 +27,9 @@ api_router = (
 api_router.include_router(
     auth.router
 )  # Register auth endpoints on the shared API router.
+api_router.include_router(
+    ai.router
+)  # Register AI ask/RAG endpoints on the shared API router.
 api_router.include_router(
     products.router
 )  # Register product endpoints on the shared API router.

@@ -1,0 +1,46 @@
+---
+description: SmartStore frontend stack, UI system, CRUD, and motion conventions
+globs: frontend/**/*.{ts,tsx,js,jsx,css}
+alwaysApply: false
+---
+
+# Frontend Stack And UX Rules
+
+## Required stack
+
+- React + TypeScript (Vite)
+- Redux Toolkit + RTK Query for server state
+- Tailwind CSS for styling
+- React Toastify for success/error feedback
+- React Router for app navigation
+- Mobile-first layouts
+
+## UI system
+
+- One shared design language: same card radius, border, shadow, spacing, and button styles everywhere
+- Use reusable primitives (`PageHeader`, `SurfaceCard`, `DataTable`, `Modal`, `ConfirmDialog`, `StatusBadge`) instead of one-off layouts
+- Font: Plus Jakarta Sans (premium, readable). Do not mix decorative display fonts in the app shell
+- Color direction: noir sidebar + cool mist canvas + ink primary + brass accent. Avoid purple gradients, cream/serif landing looks, teal admin defaults, and heavy glow
+- CSS tokens live in `index.css` (`--color-*`, `--radius-*`, `--shadow-*`); prefer tokens over hard-coded teal/slate utilities
+- Dashboard pages use a consistent template: header + optional KPI row + primary content surface
+- Cards/boxes are for interactive or grouped content only; keep density calm and scannable
+- Clickable controls must use `cursor-pointer` (see `cursor-pointer.mdc`); disabled uses `cursor-not-allowed`
+
+## CRUD and soft delete
+
+- Every manageable entity page must support list + create + edit + delete where the API allows it
+- Where the backend has soft delete + restore, expose both **Delete** and **Restore** actions
+- Confirm destructive actions in a shared dialog; toast the result
+- Forms validate required fields before submit; disable submit while pending
+
+## Motion
+
+- Use short, subtle transitions only (150–250ms opacity/translate)
+- Animate page enter, modal open/close, and list row state changes lightly
+- Never use distracting loops, bounce-heavy effects, or large parallax in the admin UI
+
+## Feedback
+
+- Toast success after create/update/delete/restore
+- Toast API errors with a readable message
+- Empty states must explain what to create next

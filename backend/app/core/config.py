@@ -51,6 +51,15 @@ class Settings:
     # Optional slug->id map such as "demo-store:1,other-store:2".
     KNOWLEDGE_STORE_SLUG_MAP: str = os.getenv("KNOWLEDGE_STORE_SLUG_MAP", "")
 
+    # Gemini chat model used for grounded RAG answers.
+    GEMINI_CHAT_MODEL: str = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.8-flash")
+
+    # Maximum cosine distance accepted from pgvector (lower is closer).
+    RAG_MAX_DISTANCE: float = float(os.getenv("RAG_MAX_DISTANCE", "1.25"))
+
+    # Default number of chunks to retrieve for /ai/ask.
+    RAG_DEFAULT_TOP_K: int = int(os.getenv("RAG_DEFAULT_TOP_K", "5"))
+
 
 # Create settings instance
 settings = Settings()

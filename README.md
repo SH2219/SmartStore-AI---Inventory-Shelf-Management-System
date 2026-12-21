@@ -20,8 +20,7 @@ Implemented today:
 Not implemented yet:
 
 * a frontend application
-* AI answer/recommendation API routes (`POST /ai/ask`)
-* grounded LLM generation over retrieved chunks
+* hybrid live inventory + rule suggestions inside `/ai/ask`
 * analytics dashboards
 * background workers
 
@@ -131,6 +130,7 @@ docker compose up --build
 
 This starts:
 
+* `frontend` (Vite React app) on `http://127.0.0.1:5173`
 * `api` (FastAPI backend) on `http://127.0.0.1:8000`
 * `db` (PostgreSQL 16 with pgvector 0.8.3) on port `5432`
 * `redis` on port `6379`
@@ -194,7 +194,20 @@ For offline indexing without a Gemini key, set `EMBEDDING_PROVIDER=fake` in the 
 
 `demo-store` knowledge is mapped to store id `1` by default via `KNOWLEDGE_STORE_SLUG_MAP`.
 
-Grounded answer generation (`POST /ai/ask`) is still ahead.
+Ask a grounded question through the authenticated API:
+
+```bash
+POST http://127.0.0.1:8000/ai/ask
+Authorization: Bearer <access-token>
+
+{
+  "store_id": 1,
+  "question": "How should I place newly arrived milk?",
+  "top_k": 5
+}
+```
+
+Without `GOOGLE_API_KEY`, `/ai/ask` still returns retrieved chunks and a deterministic evidence summary (`used_llm: false`).
 
 ## Quality Checks
 
@@ -208,7 +221,39 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the local lint, format, and test work
 
 ## Frontend
 
-`frontend/` is currently a placeholder and does not yet contain an app to run.
+The React operations console lives in `frontend/`.
+
+Stack:
+
+* React + TypeScript (Vite)
+* Redux Toolkit / RTK Query
+* Tailwind CSS
+* React Toastify
+* Framer Motion for subtle transitions
+
+Preferred run path is Docker Compose from the repo root:
+
+```bash
+docker compose up --build
+```
+
+App URL:
+
+```text
+http://127.0.0.1:5173
+```
+
+Inside Docker, Vite proxies API calls to `http://api:8000`.
+
+For local Vite outside Docker:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+That local server still proxies to `http://127.0.0.1:8000`. Do not run both local Vite and the frontend container on port `5173` at the same time.
 
 ## Documentation
 

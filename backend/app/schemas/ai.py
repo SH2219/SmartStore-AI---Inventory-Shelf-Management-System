@@ -13,6 +13,8 @@ class AIRagChunk(BaseModel):
     title: str
     content: str
     score: float
+    source: str | None = None
+    scope: str | None = None
 
 
 class AIAskResponse(BaseModel):

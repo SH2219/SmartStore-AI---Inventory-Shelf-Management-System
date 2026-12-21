@@ -1,0 +1,38 @@
+---
+description: Require cursor-pointer on all clickable interactive UI elements
+globs: frontend/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Cursor Pointer
+
+Every clickable control must show a pointer cursor.
+
+## Apply to
+
+- `button`, links used as actions, `NavLink`, icon-only controls
+- Elements with `onClick` / `role="button"` / `tabIndex` click handlers
+- Custom toggles, tabs, chips, and table row actions
+
+## Do
+
+```tsx
+// ✅ GOOD
+<button className="cursor-pointer ..." onClick={onSave}>Save</button>
+<a className="cursor-pointer" href="/stores">Stores</a>
+<div role="button" tabIndex={0} className="cursor-pointer" onClick={onOpen}>Open</div>
+```
+
+## Don't
+
+```tsx
+// ❌ BAD — clickable but default arrow cursor
+<button onClick={onSave}>Save</button>
+<div onClick={onOpen}>Open</div>
+```
+
+## Shared primitives
+
+- `Button`, nav items, and other reusable controls include `cursor-pointer` by default
+- Prefer adding it in the primitive so callers inherit it
+- Disabled controls use `disabled:cursor-not-allowed`, not pointer
